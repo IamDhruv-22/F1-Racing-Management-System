@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaderboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a href="index.html">⬅ Back to Home</a>
+<br><br>
+<h2>Driver Leaderboard</h2>
+
+<table style="width: 80%; margin: 30px auto; background: white;">
+    <thead>
+        <tr>
+            <th>Rank</th>
+            <th>Driver Name</th>
+            <th>Total Points</th>
+        </tr>
+    </thead>
+    <tbody id="leaderboardTable">
+    </tbody>
+</table>
+
+<script>
+
+async function loadLeaderboard() {
+    const res = await fetch("http://127.0.0.1:5000/leaderboard");
+    const data = await res.json();
+
+    const table = document.getElementById("leaderboardTable");
+
+    data.forEach((driver, index) => {
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${driver.driver_name}</td>
+            <td>${driver.total_points}</td>
+        `;
+
+        table.appendChild(row);
+    });
+}
+
+window.onload = loadLeaderboard;
+
+</script>
+
+</body>
+</html>

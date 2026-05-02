@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Race Result</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="navbar">Add Result</div>
+
+<div class="container">
+<a href="index.html">⬅ Back to Home</a>
+<br><br>
+<h2>Add Race Result</h2>
+
+<form id="resultForm">
+
+    Driver:
+    <select id="driver_id" required>
+        <option value="">Select Driver</option>
+    </select><br><br>
+
+    Race:
+    <select id="race_id" required>
+        <option value="">Select Race</option>
+    </select><br><br>
+
+    Position:
+    <input type="number" id="position" required><br><br>
+
+    Points:
+    <input type="number" id="points" required><br><br>
+
+    <button type="submit">Add Result</button>
+
+</form>
+
+<p id="message"></p>
+</div>
+<script>
+
+// Load Drivers
+async function loadDrivers() {
+    const res = await fetch("http://127.0.0.1:5000/drivers");
+    const drivers = await res.json();
+
+    const dropdown = document.getElementById("driver_id");
+
+    drivers.forEach(driver => {
+        const option = document.createElement("option");
+        option.value = driver.driver_id;
+        option.textContent = driver.driver_name;
+        dropdown.appendChild(option);
+    });
+}
+
+// Load Races
+async function loadRaces() {
+    const res = await fetch("http://127.0.0.1:5000/races");
+    const races = await res.json();
+
+    const dropdown = document.getElementById("race_id");
+
+    races.forEach(race => {
+        const option = document.createElement("option");
+        option.value = race.race_id;
+        option.textContent = race.race_name;
+        dropdown.appendChild(option);
+    });
+}
+
+// Load both
+window.onload = function() {
+    loadDrivers();
+    loadRaces();
+};
+
+
+// Submit form
+document.getElementById("resultForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        driver_id: document.getElementById("driver_id").value,
+        race_id: document.getElementById("race_id").value,
+        position: document.getElementById("position").value,
+        points: document.getElementById("points").value
+    };
+
+    const res = await fetch("http://127.0.0.1:5000/add_result", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    document.getElementById("message").innerText = result.message;
+});
+</script>
+
+</body>
+</html>

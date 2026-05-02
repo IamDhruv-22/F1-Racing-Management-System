@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Race</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="navbar">Add Race</div>
+
+<div class="container">
+<a href="index.html">⬅ Back to Home</a>
+<br><br>
+
+<h2>Add Race</h2>
+
+<form id="raceForm">
+    Race Name: <input type="text" id="race_name" required><br><br>
+
+    Race Date: <input type="date" id="race_date" required><br><br>
+
+    Season:
+    <select id="season_id" required>
+        <option value="">Select Season</option>
+    </select><br><br>
+
+    Circuit:
+    <select id="circuit_id" required>
+        <option value="">Select Circuit</option>
+    </select><br><br>
+
+    <button type="submit">Add Race</button>
+</form>
+
+<p id="message"></p>
+</div>
+<script>
+
+// Load seasons
+async function loadSeasons() {
+    const res = await fetch("http://127.0.0.1:5000/seasons");
+    const seasons = await res.json();
+
+    const dropdown = document.getElementById("season_id");
+
+    seasons.forEach(season => {
+        const option = document.createElement("option");
+        option.value = season.season_id;
+        option.textContent = season.year;
+        dropdown.appendChild(option);
+    });
+}
+
+
+// Load circuits
+async function loadCircuits() {
+    const res = await fetch("http://127.0.0.1:5000/circuits");
+    const circuits = await res.json();
+
+    const dropdown = document.getElementById("circuit_id");
+
+    circuits.forEach(circuit => {
+        const option = document.createElement("option");
+        option.value = circuit.circuit_id;
+        option.textContent = circuit.circuit_name;
+        dropdown.appendChild(option);
+    });
+}
+
+
+// Load both on page load
+window.onload = function() {
+    loadSeasons();
+    loadCircuits();
+};
+
+
+// Submit form
+document.getElementById("raceForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        race_name: document.getElementById("race_name").value,
+        race_date: document.getElementById("race_date").value,
+        season_id: document.getElementById("season_id").value,
+        circuit_id: document.getElementById("circuit_id").value
+    };
+
+    const res = await fetch("http://127.0.0.1:5000/add_race", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    document.getElementById("message").innerText = result.message;
+});
+
+</script>
+
+</body>
+</html>

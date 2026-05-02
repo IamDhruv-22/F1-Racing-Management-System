@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Driver</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="navbar">Add Driver</div>
+
+<div class="container">
+<a href="index.html">⬅ Back to Home</a>
+<br><br>
+<h2>Add New Driver</h2>
+
+<form id="driverForm">
+    Name: <input type="text" id="name" required><br><br>
+    Nationality: <input type="text" id="nationality" required><br><br>
+    DOB: <input type="date" id="dob" required><br><br>
+
+    Team:
+    <select id="team_id" required>
+        <option value="">Select Team</option>
+    </select><br><br>
+
+    <button type="submit">Add Driver</button>
+</form>
+
+<p id="message"></p>
+</div>
+<script>
+
+// Load teams into dropdown
+async function loadTeams() {
+    const res = await fetch("http://127.0.0.1:5000/teams");
+    const teams = await res.json();
+
+    const dropdown = document.getElementById("team_id");
+
+    teams.forEach(team => {
+        const option = document.createElement("option");
+        option.value = team.team_id;
+        option.textContent = team.team_name;
+        dropdown.appendChild(option);
+    });
+}
+
+// Call on page load
+window.onload = loadTeams;
+
+
+// Submit form
+document.getElementById("driverForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        driver_name: document.getElementById("name").value,
+        nationality: document.getElementById("nationality").value,
+        date_of_birth: document.getElementById("dob").value,
+        team_id: document.getElementById("team_id").value
+    };
+
+    const res = await fetch("http://127.0.0.1:5000/add_driver", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    document.getElementById("message").innerText = result.message;
+});
+</script>
+
+</body>
+</html>
