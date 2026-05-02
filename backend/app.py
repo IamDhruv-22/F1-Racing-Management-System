@@ -28,26 +28,6 @@ def get_teams():
 
     return jsonify(teams)
 
-#----------Drivers API------------
-'''@app.route("/drivers", methods=["GET"])
-def get_drivers():
-    conn=get_db_connection()
-    cur=conn.cursor(dictionary=True)
-    query="""
-    Select d.driver_id,
-    d.driver_name,
-    d.nationality,
-    t.team_name
-    from Driver d
-    LEFT JOIN Team t
-    ON d.team_id=t.team_id
-    """
-    cur.execute(query)
-    drivers=cur.fetchall()
-    cur.close()
-    conn.close()
-    return jsonify(drivers)'''
-
 #----------Add Driver------------
 @app.route("/add_driver", methods=["POST"])
 def add_driver():
@@ -321,4 +301,3 @@ def lock_driver(id):
 
 if __name__=="__main__":
     app.run(debug=True)
-
